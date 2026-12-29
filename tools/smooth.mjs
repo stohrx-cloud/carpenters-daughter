@@ -1,0 +1,22 @@
+// node tools/smooth.mjs [chrome|webkit]   scrolls the page and reports slow frames and layout shifts
+import { chromium, webkit } from './pw.mjs';
+const which = process.argv[2] || 'chrome';
+const b = which === 'webkit' ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
+for (const [w, h] of [[1440, 900], [390, 844]]) {
+  const p = await b.newPage({ viewport: { width: w, height: h } });
+  await p.goto('file:///' + process.cwd().replace(/\\/g, '/') + '/index.html', { waitUntil: 'load' });
+  await p.waitForTimeout(1500);
+  const r = await p.evaluate(() => new Promise(done => {
+    let cls = 0;
+    try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
+    const H = document.documentElement.scrollHeight - innerHeight, frames = []; let last = performance.now(), y = 0;
+    function step(t) {
+      frames.push(t - last); last = t; y += 28; scrollTo({ top: y, behavior: 'instant' });
+      if (y < H) requestAnimationFrame(step); else setTimeout(() => done({ n: frames.length, slow: frames.filter(f => f > 34).length, worst: Math.round(Math.max(...frames.slice(2))), cls: +cls.toFixed(4) }), 300);
+    }
+    requestAnimationFrame(step);
+  }));
+  console.log(which, w, JSON.stringify(r));
+  await p.close();
+}
+await b.close();
