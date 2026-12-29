@@ -1,14 +1,5 @@
 [
  {
-  "id": 9914680,
-  "slug": "sage-nightstand",
-  "kind": "furniture",
-  "name": "Sage green nightstand",
-  "alt": "A two-drawer nightstand painted sage green, standing in a corner",
-  "w": 1800,
-  "h": 2400
- },
- {
   "id": 17872448,
   "slug": "turquoise-console",
   "kind": "furniture",
@@ -18,11 +9,20 @@
   "h": 2419
  },
  {
-  "id": 17960262,
-  "slug": "whitewashed-chest",
+  "id": 8135292,
+  "slug": "pink-desk",
   "kind": "furniture",
-  "name": "Whitewashed chest",
-  "alt": "A whitewashed chest of drawers with a basket of flowers and three blue bottles on top",
+  "name": "Pink writing desk and chair",
+  "alt": "A writing desk and armchair painted pale pink, with carved legs, against a plain wall",
+  "w": 2880,
+  "h": 1920
+ },
+ {
+  "id": 9914680,
+  "slug": "sage-nightstand",
+  "kind": "furniture",
+  "name": "Sage green nightstand",
+  "alt": "A two-drawer nightstand painted sage green, standing in a corner",
   "w": 1800,
   "h": 2400
  },
@@ -36,40 +36,22 @@
   "h": 2120
  },
  {
-  "id": 16966823,
-  "slug": "carved-cupboard",
+  "id": 4545144,
+  "slug": "french-armchair",
   "kind": "furniture",
-  "name": "Carved pine cupboard",
-  "alt": "A small carved pine cupboard with a plant on top",
+  "name": "French armchair",
+  "alt": "A carved French armchair with a white jug of pink hydrangeas on the seat",
   "w": 1800,
-  "h": 3200
+  "h": 2697
  },
  {
-  "id": 6123317,
-  "slug": "distressed-cabinet",
+  "id": 17960262,
+  "slug": "whitewashed-chest",
   "kind": "furniture",
-  "name": "Distressed green cabinet",
-  "alt": "A cabinet in worn green paint with a vase of branches on top",
+  "name": "Whitewashed chest",
+  "alt": "A whitewashed chest of drawers with a basket of flowers and three blue bottles on top",
   "w": 1800,
-  "h": 2853
- },
- {
-  "id": 37334296,
-  "slug": "cream-dresser",
-  "kind": "furniture",
-  "name": "Cream dresser",
-  "alt": "A wide cream dresser with seven drawers against a green wall",
-  "w": 1800,
-  "h": 2700
- },
- {
-  "id": 8171932,
-  "slug": "cream-cupboard",
-  "kind": "furniture",
-  "name": "Cream cupboard",
-  "alt": "A small cream cupboard with a lamp on it, between two chairs",
-  "w": 1800,
-  "h": 1242
+  "h": 2400
  },
  {
   "id": 31921195,
@@ -81,6 +63,15 @@
   "h": 2700
  },
  {
+  "id": 5644688,
+  "slug": "carved-dresser",
+  "kind": "furniture",
+  "name": "Carved white dresser",
+  "alt": "Close view of a white dresser with carved drawer fronts and brass pulls",
+  "w": 1800,
+  "h": 2397
+ },
+ {
   "id": 18524941,
   "slug": "mustard-armchair",
   "kind": "furniture",
@@ -88,15 +79,6 @@
   "alt": "A buttoned armchair in mustard velvet with a carved wood frame",
   "w": 1800,
   "h": 2678
- },
- {
-  "id": 7218824,
-  "slug": "round-side-table",
-  "kind": "furniture",
-  "name": "Round side table",
-  "alt": "A round side table with a white vase of dried flowers",
-  "w": 1800,
-  "h": 2700
  },
  {
   "id": 8112354,
@@ -108,13 +90,22 @@
   "h": 2700
  },
  {
-  "id": 5644688,
-  "slug": "carved-dresser",
+  "id": 7218824,
+  "slug": "round-side-table",
   "kind": "furniture",
-  "name": "Carved white dresser",
-  "alt": "Close view of a white dresser with carved drawer fronts and brass pulls",
+  "name": "Round side table",
+  "alt": "A round side table with a white vase of dried flowers",
   "w": 1800,
-  "h": 2397
+  "h": 2700
+ },
+ {
+  "id": 8171932,
+  "slug": "cream-cupboard",
+  "kind": "furniture",
+  "name": "Cream cupboard",
+  "alt": "A small cream cupboard with a lamp on it, between two chairs",
+  "w": 1800,
+  "h": 1242
  },
  {
   "id": 7410461,
@@ -153,22 +144,13 @@
   "h": 1200
  },
  {
-  "id": 30685002,
-  "slug": "red-bouquet",
+  "id": 8958715,
+  "slug": "peonies",
   "kind": "florals",
-  "name": "Dried red bouquet",
-  "alt": "A dried bouquet of red flowers and grasses tied with white ribbon",
+  "name": "Pink peonies",
+  "alt": "A bunch of pink peonies lying on a white dresser",
   "w": 1800,
-  "h": 2700
- },
- {
-  "id": 6958747,
-  "slug": "dried-grasses",
-  "kind": "florals",
-  "name": "Dried grasses",
-  "alt": "Pale dried grasses and small dried roses",
-  "w": 1800,
-  "h": 1200
+  "h": 2689
  },
  {
   "id": 35168511,
@@ -212,24 +194,6 @@
   "kind": "decor",
   "name": "Stoneware vases",
   "alt": "Seven stoneware vases in cream and brown on a white cloth",
-  "w": 1800,
-  "h": 1200
- },
- {
-  "id": 5598279,
-  "slug": "two-tone-vases",
-  "kind": "decor",
-  "name": "Two-tone vases",
-  "alt": "A tall grey and white vase with a branch, beside a short white vase",
-  "w": 1800,
-  "h": 2700
- },
- {
-  "id": 7119222,
-  "slug": "textured-vases",
-  "kind": "decor",
-  "name": "Textured vases",
-  "alt": "A pink and a grey vase with dotted texture on a shelf",
   "w": 1800,
   "h": 1200
  },

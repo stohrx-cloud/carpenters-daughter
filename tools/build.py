@@ -1,4 +1,4 @@
-"""Writes index.html from tools/page.html and tools/pieces.out.json (made by img.py).
+"""Writes index.html from tools/page.html, tools/pieces.out.json and tools/hero.out.json (both made by img.py).
 Run: python -P tools/build.py
 """
 import json, os, html
@@ -6,105 +6,91 @@ import json, os, html
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, '..')
 pieces = json.load(open(os.path.join(here, 'pieces.out.json'), encoding='utf8'))
+hero = json.load(open(os.path.join(here, 'hero.out.json'), encoding='utf8'))
 by = {p['slug']: p for p in pieces}
 
+# key, name, note under the title, photo on its tile, layout of its grid
 KINDS = [
-    ('furniture', 'Furniture', 'Vintage, painted and refinished.'),
-    ('gifts', 'Gifts', ''),
-    ('florals', 'Florals', ''),
-    ('decor', 'Home decor', ''),
-    ('candles', 'Candles', ''),
+    ('furniture', 'Furniture', 'Vintage, painted and refinished.', 'cream-cupboard', ''),
+    ('gifts', 'Gifts', '', 'ribbon-boxes', ''),
+    ('florals', 'Florals', '', 'peonies', 'flip'),
+    ('decor', 'Home decor', '', 'small-vases', ''),
+    ('candles', 'Candles', '', 'twine-candles', ''),
 ]
-LIFT = {'furniture': 'turquoise-console'}
-
-WALL = {
-    'c1': ['sage-nightstand', 'dried-grasses', 'small-jar-candles', 'white-urns'],
-    'c2': ['red-bouquet', 'stoneware-vases', 'mustard-armchair', 'kraft-box'],
-    'top': ['cream-cupboard'],
-    'm1': ['white-gold-cabinet', 'bud-vases'],
-    'm2': ['carved-dresser', 'ribbon-boxes'],
-    'm3': ['two-tone-vases', 'dried-bunches'],
-    'c5': ['turquoise-console', 'twine-candles', 'leaf-wreath', 'painted-bench'],
-    'c6': ['whitewashed-chest', 'print-wrapped', 'ribbed-vase', 'blue-white-arrangement'],
-}
-STRIP = ['distressed-cabinet', 'wrapped-pair', 'textured-vases', 'wood-wick-candles', 'cream-dresser',
-         'small-vases', 'white-hutch', 'candle-on-tray', 'round-side-table', 'carved-cupboard',
-         'print-wrapped', 'sage-nightstand', 'leaf-wreath', 'stoneware-vases', 'mustard-armchair']
+# one large photo per grid, and one wide one: the counts are chosen so every row is full
+BIG = {'turquoise-console', 'peonies'}
+WIDE = {'pink-desk'}
 
 
 def e(s):
     return html.escape(s, quote=True)
 
 
-def img(p, sizes, eager=False, cls=''):
+def img(p, sizes, eager=False):
     s = p['slug']
     srcset = ', '.join(f'assets/img/{s}-{w}.webp {w}w' for w in (480, 960, 1600))
     load = 'eager' if eager else 'lazy'
-    c = f' class="{cls}"' if cls else ''
-    return (f'<img{c} src="assets/img/{s}-480.webp" srcset="{srcset}" sizes="{sizes}" '
-            f'width="{p["w"]}" height="{p["h"]}" alt="{e(p["alt"])}" loading="{load}" decoding="async">')
+    pos = f' style="object-position:{p["pos"]}"' if p.get('pos') else ''
+    return (f'<img src="assets/img/{s}-480.webp" srcset="{srcset}" sizes="{sizes}" '
+            f'width="{p["w"]}" height="{p["h"]}" alt="{e(p["alt"])}" loading="{load}" decoding="async"{pos}>')
 
 
-def wall_frame(slug, i, col, eager, top=False):
+def vw(n, p, box):
+    """A photo wider than its box is cropped to fit, so it needs more pixels than the box is wide."""
+    return f'{round(n * max(1, (p["w"] / p["h"]) / box))}vw'
+
+
+def tile(key, label, slug, n):
+    count = sum(1 for p in pieces if p['kind'] == key)
     p = by[slug]
-    sizes = '(max-width: 1099px) 50vw, 42vw' if top else '(max-width: 699px) 50vw, (max-width: 1099px) 25vw, 14vw'
-    cls = 'frame frame-top' if top else 'frame'
-    return (f'        <a class="{cls} k-{p["kind"]}" href="#p-{slug}" data-open="{slug}" data-rise style="--i:{i}">'
-            f'{img(p, sizes, eager)}<span class="strip">{e(p["name"])}</span></a>')
+    sizes = f'(max-width: 699px) {"100vw" if n == 0 else vw(50, p, 1)}, {vw(20, p, 1)}'
+    return (f'    <a class="tile card" href="#{key}" style="--n:{n}">'
+            f'<span class="tile-photo">{img(p, sizes)}</span>'
+            f'<span class="tile-name">{e(label)}</span>'
+            f'<span class="tile-count">{count} sample pieces</span></a>')
 
 
-def piece(p, n, lift=False):
-    r = round(p['w'] / p['h'], 4)
-    sizes = '(max-width: 699px) 100vw, 520px' if lift else f'{round(300 * r)}px'
-    cls = 'piece lift' if lift else 'piece'
-    return (f'      <figure class="{cls} k-{p["kind"]}" id="p-{p["slug"]}" style="--r:{r};--n:{n}">'
-            f'<a class="piece-photo" href="assets/img/{p["slug"]}-1600.webp" data-open="{p["slug"]}">{img(p, sizes)}</a>'
+def piece(p, n):
+    s = p['slug']
+    if s in BIG:
+        cls, sizes = 'piece card big', '(max-width: 699px) 100vw, 50vw'
+    elif s in WIDE:
+        cls, sizes = 'piece card wide', '(max-width: 699px) 100vw, 50vw'
+    else:
+        cls, sizes = 'piece card', f'(max-width: 699px) {vw(50, p, 0.8)}, {vw(25, p, 0.8)}'
+    return (f'    <figure class="{cls}" id="p-{s}" style="--n:{n}">'
+            f'<div class="piece-top"><a class="piece-photo" href="assets/img/{s}-1600.webp" data-open="{s}">{img(p, sizes)}</a>'
+            f'<button class="add" type="button" data-add="{s}" aria-pressed="false" '
+            f'aria-label="Add {e(p["name"])} to your list"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">'
+            f'<path class="add-plus" d="M8 2v12M2 8h12"/><path class="add-tick" d="M2.5 8.5 6.5 12.5 13.5 4"/></svg></button></div>'
             f'<figcaption><span class="piece-name">{e(p["name"])}</span>'
-            f'<span class="piece-price tbc">Price to come</span>'
-            f'<button class="add" type="button" data-add="{p["slug"]}" aria-pressed="false" '
-            f'aria-label="Add {e(p["name"])} to your list"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">'
-            f'<path class="add-plus" d="M8 2v12M2 8h12"/><path class="add-tick" d="M2.5 8.5 6.5 12.5 13.5 4"/></svg></button>'
-            f'</figcaption></figure>')
+            f'<span class="piece-price tbc">Price to come</span></figcaption></figure>')
 
 
-def runs():
+def kinds():
     out = []
-    for key, label, note in KINDS:
+    for key, label, note, _, layout in KINDS:
         items = [p for p in pieces if p['kind'] == key]
-        lift = LIFT.get(key)
-        rest = [p for p in items if p['slug'] != lift]
-        note_html = f'<p class="small run-note">{e(note)}</p>' if note else ''
-        out.append(f'  <div class="run k-{key}" id="{key}" data-run>')
-        out.append(f'    <div class="run-tile"><h3 class="run-name">{e(label)}</h3>'
-                   f'<div>{note_html}<p class="small">{len(items)} sample pieces</p></div></div>')
-        out.append('    <div class="run-frames">')
-        n = 0
-        if lift:
-            out.append(piece(by[lift], n, True)); n += 1
-        out.append('      <div class="run-row">')
-        for p in rest:
-            out.append(piece(p, n)); n += 1
-        out.append('      </div>')
-        out.append('    </div>')
+        cls = 'band kind' + (' kind-' + layout if layout else '')
+        out.append(f'<section class="{cls}" id="{key}" data-seq>')
+        out.append(f'  <h2 class="title"><span>{e(label)}</span></h2>')
+        if note:
+            out.append(f'  <p class="kind-note">{e(note)}</p>')
+        out.append('  <div class="grid">')
+        for n, p in enumerate(items):
+            out.append(piece(p, n))
         out.append('  </div>')
+        out.append('</section>\n')
     return '\n'.join(out)
 
 
-def strip():
-    return '\n'.join(
-        f'    <img src="assets/img/{s}-480.webp" width="{by[s]["w"]}" height="{by[s]["h"]}" alt="{e(by[s]["alt"])}" loading="lazy" decoding="async">'
-        for s in STRIP)
-
-
 page = open(os.path.join(here, 'page.html'), encoding='utf8').read()
-order = ['c1', 'c2', 'top', 'm1', 'm2', 'm3', 'c5', 'c6']
-for ci, key in enumerate(order):
-    frames = '\n'.join(wall_frame(s, ci, key, eager=(k < 2), top=(key == 'top')) for k, s in enumerate(WALL[key]))
-    page = page.replace(f'<!--WALL:{key}-->', frames)
-page = page.replace('<!--RUNS-->', runs())
-page = page.replace('<!--STRIP-->', strip())
+for i, h in enumerate(hero):
+    page = page.replace(f'<!--HERO:{i}-->', img(h, '(max-width: 1099px) 50vw, 31vw', eager=True))
+page = page.replace('<!--TILES-->', '\n'.join(tile(k, l, s, n) for n, (k, l, _, s, _) in enumerate(KINDS)))
+page = page.replace('<!--KINDS-->', kinds())
 data = [{'slug': p['slug'], 'kind': p['kind'], 'name': p['name'], 'alt': p['alt'], 'w': p['w'], 'h': p['h']} for p in pieces]
-labels = {k: l for k, l, _ in KINDS}
-page = page.replace('<!--JSON-->', json.dumps({'kinds': labels, 'pieces': data, 'strip': STRIP}, ensure_ascii=False).replace('</', '<\\/'))
+labels = {k[0]: k[1] for k in KINDS}
+page = page.replace('<!--JSON-->', json.dumps({'kinds': labels, 'pieces': data}, ensure_ascii=False).replace('</', '<\\/'))
 open(os.path.join(root, 'index.html'), 'w', encoding='utf8', newline='\n').write(page)
 print('index.html', len(page), 'bytes;', len(pieces), 'pieces')

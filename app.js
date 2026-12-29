@@ -15,6 +15,7 @@
   } catch (e) { list = []; }
 
   var fab = document.getElementById('fab');
+  var count = document.getElementById('list-count');
   var askList = document.getElementById('ask-list');
   var strip = document.getElementById('ask-strip');
   var EMPTY_LINE = askList.textContent;
@@ -39,6 +40,7 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.setAttribute('aria-label', (on ? 'Remove ' + name + ' from' : 'Add ' + name + ' to') + ' your list');
     });
+    count.textContent = list.length;
     fab.textContent = 'Ask about ' + (list.length === 1 ? '1 piece' : list.length + ' pieces');
     fab.hidden = list.length === 0 || askSeen;
     if (list.length) {
@@ -46,9 +48,9 @@
     } else {
       askList.textContent = EMPTY_LINE;
     }
-    var show = list.length ? list : data.strip;
     strip.textContent = '';
-    show.forEach(function (s) { strip.appendChild(stripImg(s)); });
+    list.forEach(function (s) { strip.appendChild(stripImg(s)); });
+    strip.hidden = list.length === 0;
     syncSheet();
   }
 
@@ -93,7 +95,7 @@
     sheetImg.removeAttribute('srcset');
     sheetImg.src = 'assets/img/' + slug + '-480.webp';
     sheetImg.width = p.w; sheetImg.height = p.h; sheetImg.alt = p.alt;
-    sheetImg.sizes = '(max-width: 699px) 100vw, 540px';
+    sheetImg.sizes = '(max-width: 699px) 100vw, 480px';
     sheetImg.srcset = ['480', '960', '1600'].map(function (w) { return 'assets/img/' + slug + '-' + w + '.webp ' + w + 'w'; }).join(', ');
     sheetName.textContent = p.name;
     sheetKind.textContent = data.kinds[p.kind];
@@ -121,119 +123,8 @@
     status.textContent = 'Sample only: nothing was sent. On the finished site this goes to Julia\'s inbox.';
   });
 
-  /* ---------- drag the photo strip with a mouse ---------- */
-  (function () {
-    var down = false, startX = 0, startLeft = 0, moved = false;
-    strip.addEventListener('pointerdown', function (ev) {
-      if (ev.pointerType !== 'mouse') return;
-      down = true; moved = false; startX = ev.clientX; startLeft = strip.scrollLeft;
-    });
-    window.addEventListener('pointermove', function (ev) {
-      if (!down) return;
-      var dx = ev.clientX - startX;
-      if (Math.abs(dx) > 4) { moved = true; strip.classList.add('is-dragging'); }
-      if (moved) strip.scrollLeft = startLeft - dx;
-    });
-    window.addEventListener('pointerup', function () { down = false; strip.classList.remove('is-dragging'); });
-  })();
-
-  /* ---------- fit the shop rows: every row ends on the right edge ---------- */
-  (function () {
-    var wide = window.matchMedia('(min-width: 700px)');
-    var runs = [].slice.call(document.querySelectorAll('[data-run]'));
-    var GAP = 8, CAP = 64;
-
-    function ratio(el) { return parseFloat(el.style.getPropertyValue('--r')) || 1; }
-    function set(el, w, h) { el.style.setProperty('--w', Math.floor(w) + 'px'); el.style.setProperty('--h', Math.round(h) + 'px'); }
-    function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
-
-    /* split ratios r[] into rows of width W, each as near to height T as it can be */
-    function split(r, W, T) {
-      var n = r.length, best = [0], cut = [0];
-      for (var j = 1; j <= n; j++) {
-        best[j] = Infinity;
-        for (var i = j - 1; i >= 0 && j - i <= 8; i--) {
-          var k = j - i, h = (W - GAP * (k - 1)) / sum(r.slice(i, j)), cost;
-          if (j === n && h > T * 1.45) cost = 0.5 + (1 - (T * sum(r.slice(i, j)) + GAP * (k - 1)) / W);
-          else if (h > T * 1.6 || h < T * 0.8) cost = 50;
-          else cost = Math.pow((h - T) / T, 2) * (h < T ? 9 : 4);
-          if (best[i] + cost < best[j]) { best[j] = best[i] + cost; cut[j] = i; }
-        }
-      }
-      var rows = [];
-      for (var e = n; e > 0; e = cut[e]) rows.unshift([cut[e], e]);
-      return rows;
-    }
-
-    /* one row: whole-pixel widths that add up to exactly W (unless the row is left short on purpose) */
-    function setRow(items, r, h, W, full) {
-      var ws = r.map(function (x) { return Math.floor(h * x); });
-      var spare = full ? W - GAP * (ws.length - 1) - sum(ws) : 0;
-      items.forEach(function (el, i) { set(el, ws[i] + (i < spare ? 1 : 0), h); });
-    }
-
-    function place(items, r, rows, W, T) {
-      rows.forEach(function (row, idx) {
-        var k = row[1] - row[0], h = (W - GAP * (k - 1)) / sum(r.slice(row[0], row[1])), full = true;
-        if (idx === rows.length - 1 && h > T * 1.45) { h = T; full = false; }
-        setRow(items.slice(row[0], row[1]), r.slice(row[0], row[1]), h, W, full);
-      });
-    }
-
-    function fitRun(run) {
-        var box = run.querySelector('.run-frames');
-        var items = [].slice.call(box.querySelectorAll('.piece'));
-        if (!wide.matches) {
-          run._w = 0;
-          items.forEach(function (el) { el.style.removeProperty('--w'); el.style.removeProperty('--h'); });
-          return;
-        }
-        var W = Math.floor(box.getBoundingClientRect().width) - GAP;
-        var T = run.querySelector('.run-tile').offsetHeight;
-        if (W < 200 || !T || (run._w === W && run._t === T)) return;
-        run._w = W; run._t = T;
-        var lift = items[0].classList.contains('lift') ? items.shift() : null;
-        var r = items.map(ratio), start = 0;
-        if (lift) {
-          /* two rows sit beside the tall photo; solve its width so all three end together */
-          var rl = ratio(lift), pick = null;
-          for (var a = 1; a <= 4; a++) for (var b = 1; b <= 4 && a + b <= r.length; b++) {
-            var R1 = sum(r.slice(0, a)), R2 = sum(r.slice(a, a + b));
-            var wl = rl * ((W - GAP * a) / R1 + (W - GAP * b) / R2 + CAP) / (1 + rl / R1 + rl / R2);
-            var h1 = (W - wl - GAP * a) / R1, h2 = (W - wl - GAP * b) / R2;
-            var cost = Math.abs(h1 - T) + Math.abs(h2 - T);
-            if (h1 > 0 && h2 > 0 && (!pick || cost < pick.cost)) pick = { a: a, b: b, wl: wl, h1: h1, h2: h2, cost: cost };
-          }
-          if (pick) {
-            var wl = Math.floor(pick.wl), side = W - wl - GAP;
-            var h1 = Math.round(pick.h1), h2 = Math.round(pick.h2);
-            set(lift, wl, h1 + h2 + CAP);
-            setRow(items.slice(0, pick.a), r.slice(0, pick.a), h1, side, true);
-            setRow(items.slice(pick.a, pick.a + pick.b), r.slice(pick.a, pick.a + pick.b), h2, side, true);
-            start = pick.a + pick.b;
-          }
-        }
-        var rest = r.slice(start);
-        if (rest.length) place(items.slice(start), rest, split(rest, W, T), W, T);
-    }
-
-    function fit() { runs.forEach(fitRun); }
-
-    /* refit whenever a row's own width changes, however that came about */
-    if ('ResizeObserver' in window) {
-      var ro = new ResizeObserver(function (es) { es.forEach(function (en) { fitRun(en.target.closest('[data-run]')); }); });
-      runs.forEach(function (run) { ro.observe(run.querySelector('.run-frames')); });
-    } else {
-      var t = 0;
-      window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fit, 120); });
-    }
-    wide.addEventListener('change', fit);
-    window.addEventListener('load', fit);
-    fit();
-  })();
-
-  /* ---------- entrances ---------- */
-  var targets = document.querySelectorAll('[data-reveal], [data-run]');
+  /* ---------- entrances: each band arrives once, as it comes into view ---------- */
+  var targets = document.querySelectorAll('[data-seq], [data-reveal]');
   if (reduce || !('IntersectionObserver' in window)) {
     targets.forEach(function (el) { el.classList.add('is-in'); });
   } else {
@@ -241,33 +132,9 @@
       es.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
       });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.01 });
     targets.forEach(function (el) { io.observe(el); });
   }
-
-  /* ---------- the wall drifts a little as the page scrolls ---------- */
-  (function () {
-    if (reduce) return;
-    var wall = document.querySelector('.wall');
-    var cols = [
-      [document.querySelector('.c1'), -0.05],
-      [document.querySelector('.c2'), -0.13],
-      [document.querySelector('.c5'), -0.09],
-      [document.querySelector('.c6'), -0.16]
-    ];
-    var wide = window.matchMedia('(min-width: 700px)');
-    var ticking = false;
-    function apply() {
-      ticking = false;
-      var y = wide.matches ? Math.min(window.scrollY, wall.offsetHeight + 200) : 0;
-      cols.forEach(function (c) { c[0].style.transform = y ? 'translate3d(0,' + (y * c[1]).toFixed(1) + 'px,0)' : ''; });
-    }
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(apply); }
-    }, { passive: true });
-    wide.addEventListener('change', apply);
-    apply();
-  })();
 
   render();
 })();
