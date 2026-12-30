@@ -12,12 +12,12 @@ let pages = args.filter(a => a !== 'intro');
 if (!pages.length) pages = ['index', 'shop', 'furniture', 'candles', 'piece/turquoise-console', 'piece/pink-desk', 'piece/twine-candles'];
 const b = await chromium.launch({ channel: 'chrome' });
 if (intro) {
-  for (const [w, h] of [[1440, 900], [390, 844]]) {
+  for (const [w, h] of [[1440, 900], [390, 844], [768, 1024], [1180, 820]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h } });
     const p = await ctx.newPage();
     await p.goto(base + 'index.html', { waitUntil: 'commit' });
     const t0 = Date.now();
-    for (const t of [250, 700, 1200, 1700, 2000, 2300, 2700, 3400]) {
+    for (const t of [300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000, 3400, 4200]) {
       await p.waitForTimeout(Math.max(0, t - (Date.now() - t0)));
       await p.screenshot({ path: `shots/intro-${w}-${String(t).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 70 });
     }

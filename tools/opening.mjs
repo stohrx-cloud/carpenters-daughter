@@ -1,4 +1,4 @@
-// node tools/opening.mjs [chrome|webkit]   frame times while the opening plays, and pictures of it in shots/
+// node tools/opening.mjs [chrome|webkit] [shots]   frame times while the opening plays; add "shots" for pictures of it in shots/ (taking them slows frames)
 import { chromium, webkit } from './pw.mjs';
 const which = process.argv[2] || 'chrome';
 const b = which === 'webkit' ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
@@ -11,13 +11,14 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   const p = await ctx.newPage();
   await p.goto('file:///' + process.cwd().replace(/\\/g, '/') + '/index.html', { waitUntil: 'commit' });
   const t0 = Date.now();
-  for (const t of [1300, 1800, 2100, 2500]) {
+  for (const t of [900, 1500, 2100, 2500, 2900, 3300]) {
     await p.waitForTimeout(Math.max(0, t - (Date.now() - t0)));
-    if (which !== 'chrome' || process.argv[3]) await p.screenshot({ path: `shots/opening-${which}-${w}-${t}.jpg`, type: 'jpeg', quality: 70 });
+    if (process.argv[3]) await p.screenshot({ path: `shots/opening-${which}-${w}-${t}.jpg`, type: 'jpeg', quality: 70 });
   }
-  await p.waitForTimeout(1500);
+  await p.waitForTimeout(1200);
   const f = await p.evaluate(() => window.__f.slice(3));
-  console.log(which, w, JSON.stringify({ frames: f.length, slow: f.filter(x => x > 34).length, worst: Math.round(Math.max(...f)) }));
+  let at = 0; const when = []; f.forEach(x => { at += x; if (x > 34) when.push(Math.round(at) + ':' + Math.round(x)); });
+  console.log(which, w, JSON.stringify({ frames: f.length, slow: when.length, worst: Math.round(Math.max(...f)), when }));
   await ctx.close();
 }
 await b.close();

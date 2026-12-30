@@ -241,6 +241,8 @@ def home_main(R):
     fill = {
         'HERO:pedestal-table': img(by['pedestal-table'], '(max-width: 1099px) 50vw, 31vw', R, eager=True),
         'HERO:cream-nightstand': img(by['cream-nightstand'], '(max-width: 1099px) 50vw, 31vw', R, eager=True),
+        'REEL:a': ' '.join(REEL[0]),
+        'REEL:b': ' '.join(REEL[1]),
         'TILES': '\n'.join(tile(k, n, R) for n, k in enumerate(KINDS)),
         'SPOT:IMG': img(spot, '(max-width: 899px) 100vw, 42vw', R),
         'SPOT:TAG': tag(spot),
@@ -258,15 +260,19 @@ def home_main(R):
     return page.strip()
 
 
+# the pieces each of the two first-screen photographs rolls through during the opening, in the order they are seen
+REEL = (['mustard-armchair', 'blue-white-arrangement', 'wood-wick-candles'], ['kraft-box', 'ribbed-vase', 'red-bouquet'])
+
 INTRO = '''<script>
 /* the opening: once per visit, never with reduced motion, and never left stuck */
 try {
   if (!sessionStorage.getItem('tcd-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash) {
     document.documentElement.classList.add('intro');
-    setTimeout(function () { document.documentElement.classList.remove('intro'); }, 6000);
+    'REELSLUGS'.split(' ').forEach(function (s) { new Image().src = 'assets/img/' + s + '-480.webp'; });
+    setTimeout(function () { document.documentElement.classList.remove('intro'); }, 9000);
   }
 } catch (e) {}
-</script>'''
+</script>'''.replace('REELSLUGS', ' '.join(REEL[0] + REEL[1]))
 
 made = []
 

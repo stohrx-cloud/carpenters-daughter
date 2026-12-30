@@ -20,14 +20,19 @@
     return e;
   }
 
-  /* ---------- the opening: the name alone on blush, then it settles into its place ---------- */
+  /* ---------- the opening ----------
+     The name rises word by word on a blush cover. Two small picture cards arrive beside it and roll through a few
+     of the shop's pieces, one upward, one downward. Then the cover lifts and everything opens out to its place on the page. */
   (function () {
     if (!root.classList.contains('intro')) return;
     var h1 = document.querySelector('.hero-words h1');
     var veil = document.querySelector('.veil');
+    var cards = [].slice.call(document.querySelectorAll('.hero-photo'));
+    var strips = [];
     function finish() {
       root.classList.add('intro-done');
       root.classList.remove('intro');
+      strips.forEach(function (strip) { strip.remove(); });
       try { sessionStorage.setItem('tcd-intro', '1'); } catch (e) { /* private mode: it plays again next page load */ }
     }
     if (!h1 || !veil || !h1.animate || window.scrollY > 10) { finish(); return; }
@@ -50,39 +55,137 @@
     });
     window.addEventListener('scroll', function () { if (window.scrollY > 10) hurry(); }, { passive: true });
 
+    /* the pictures that roll through each card, fetched and unpacked before anything moves */
+    var pics = [];
+    cards.forEach(function (card, i) {
+      var own = card.querySelector('img');
+      if (own) pics.push(own);
+      var strip = el('div', 'reel');
+      var slugs = (card.dataset.reel || '').split(' ').filter(Boolean);
+      if (i) slugs.reverse(); /* the second card rolls downward, so its first picture sits at the foot of the strip */
+      slugs.forEach(function (slug) {
+        var im = el('img');
+        im.alt = '';
+        im.src = ROOT + 'assets/img/' + slug + '-480.webp';
+        strip.appendChild(im);
+        pics.push(im);
+      });
+      strip.style.height = (slugs.length * 100) + '%';
+      strips.push(strip);
+    });
+    function loaded(im) {
+      if (im.decode) return im.decode().catch(function () { /* a missing picture: the simple opening plays */ });
+      return new Promise(function (res) { if (im.complete) res(); else im.onload = im.onerror = res; });
+    }
+
     var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    var wait = new Promise(function (res) { setTimeout(res, 1200); });
-    Promise.race([fonts, wait]).then(function () {
-      var r = h1.getBoundingClientRect();
-      var scale = Math.min(1.18, (window.innerWidth - 32) / r.width);
-      var dx = window.innerWidth / 2 - (r.left + r.width / 2);
-      var dy = window.innerHeight / 2 - (r.top + r.height / 2);
-      var centre = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
+    var wait = new Promise(function (res) { setTimeout(res, 1500); });
+    Promise.race([Promise.all([fonts].concat(pics.map(loaded))), wait]).then(function () {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var n = h1.getBoundingClientRect();
+      var words = [].slice.call(h1.querySelectorAll('.hw'));
+      /* where the letters themselves start and stop (the heading's own box can be wider) */
+      var inkL = n.left, inkR = n.right;
+      if (words.length) {
+        inkL = Math.min.apply(null, words.map(function (w) { return w.getBoundingClientRect().left; }));
+        inkR = Math.max.apply(null, words.map(function (w) { return w.getBoundingClientRect().right; }));
+      }
+      var inkW = inkR - inkL;
+      var dx = vw / 2 - (inkL + inkW / 2);
+      var dy = vh / 2 - (n.top + n.height / 2);
 
-      /* 1: the name arrives in the middle of the screen */
-      var arrive = run(h1, [
-        { opacity: 0, transform: centre + ' translateY(18px)' },
-        { opacity: 1, transform: centre }
-      ], { duration: 1000, easing: EASE, fill: 'forwards' });
+      /* where the two cards wait: either side of the name where the page has room, under it on narrower screens */
+      var homes = cards.map(function (c) { return c.getBoundingClientRect(); });
+      var ready = cards.length === 2 && strips.every(function (s) { return s.children.length > 0; }) &&
+        pics.every(function (im) { return im.complete && im.naturalWidth > 0; });
+      var spots = null, cardH = 0;
+      if (ready) {
+        var a = homes[0], b = homes[1];
+        var ratio = a.width / a.height;
+        var cardW;
+        if (a.right <= inkL && b.left >= inkR) {
+          var gap = Math.max(22, Math.min(52, vw * 0.03));
+          cardH = Math.min(a.height * 0.66, vh * 0.5);
+          cardW = Math.min(cardH * ratio, (vw - 48 - inkW) / 2 - gap);
+          cardH = cardW / ratio;
+          if (cardW >= 90) {
+            spots = [
+              { x: vw / 2 - inkW / 2 - gap - cardW / 2, y: vh / 2 },
+              { x: vw / 2 + inkW / 2 + gap + cardW / 2, y: vh / 2 }
+            ];
+          }
+        } else {
+          var between = Math.max(12, Math.min(24, vw * 0.03));
+          cardH = Math.min(a.height * 0.85, vh * 0.36, vh - 40 - n.height);
+          cardW = Math.min(cardH * ratio, (vw - 40 - between) / 2);
+          cardH = cardW / ratio;
+          if (cardH >= 90) {
+            var top = (vh - n.height - cardH) / 2;
+            dy = top - n.top;
+            spots = [
+              { x: vw / 2 - between / 2 - cardW / 2, y: top + n.height + cardH / 2 },
+              { x: vw / 2 + between / 2 + cardW / 2, y: top + n.height + cardH / 2 }
+            ];
+          }
+        }
+      }
 
-      arrive.finished.then(function () {
-        /* 2: one move: the name glides home while the blush lifts off the page */
-        var home = run(h1, [{ opacity: 1, transform: centre }, { opacity: 1, transform: 'none' }],
-          { duration: 1150, delay: 380, easing: EASE, fill: 'forwards' });
-        run(veil, [{ opacity: 1 }, { opacity: 0 }], { duration: 1000, delay: 480, easing: 'ease', fill: 'forwards' });
-        var photos = [].slice.call(document.querySelectorAll('.hero-photo img')).map(function (img, i) {
-          return run(img, [{ transform: 'scale(1.08)' }, { transform: 'none' }],
-            { duration: 1700, delay: 480 + i * 90, easing: EASE, fill: 'both' });
-        });
-        var rest = [].slice.call(document.querySelectorAll('.hero-words > :not(h1)')).map(function (node, i) {
-          return run(node, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
-            { duration: 800, delay: 1000 + i * 90, easing: EASE, fill: 'both' });
-        });
-        /* hand the page back to the stylesheet only once every part has landed */
-        Promise.all([home].concat(photos, rest).map(function (a) { return a.finished; })).then(function () {
-          finish();
-          [arrive, home].concat(photos, rest).forEach(function (a) { a.cancel(); });
-        });
+      var REEL = 'cubic-bezier(0.6, 0, 0.12, 1)';
+      var LIFT = spots ? 2050 : 1350; /* when the cover starts to lift */
+      var centre = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+
+      /* 1: the name, a word at a time, and the short rule under it */
+      run(h1, [
+        { opacity: 1, transform: centre, offset: 0 },
+        { opacity: 1, transform: centre, offset: LIFT / (LIFT + 1200), easing: EASE },
+        { opacity: 1, transform: 'none', offset: 1 }
+      ], { duration: LIFT + 1200, fill: 'forwards' });
+      words.forEach(function (w, i) {
+        run(w, [{ opacity: 0, transform: 'translateY(0.55em)' }, { opacity: 1, transform: 'none' }],
+          { duration: 850, delay: i * 110, easing: EASE, fill: 'both' });
+      });
+      try {
+        run(h1, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+          { duration: 700, delay: 450, easing: EASE, fill: 'both', pseudoElement: '::after' });
+      } catch (e) { /* older browsers: the rule is simply there */ }
+
+      cards.forEach(function (card, i) {
+        var own = card.querySelector('img');
+        if (!spots) {
+          /* no room, or the pictures were slow: the photographs arrive with the page, as before */
+          run(card, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: LIFT + 80, easing: 'ease', fill: 'both' });
+          if (own) run(own, [{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 1700, delay: LIFT + i * 90, easing: EASE, fill: 'both' });
+          return;
+        }
+        /* 2: the card arrives small beside the name and rolls through its pictures */
+        var r = homes[i];
+        var s = cardH / r.height;
+        var tx = spots[i].x - (r.left + r.width / 2);
+        var ty = spots[i].y - (r.top + r.height / 2);
+        var at = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+        var below = 'translate(' + tx.toFixed(1) + 'px,' + (ty + 26).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+        var t = 480 + i * 130;
+        var dir = i ? 1 : -1;
+        var strip = strips[i];
+        card.appendChild(strip);
+        run(card, [{ opacity: 0, transform: below }, { opacity: 1, transform: at }], { duration: 700, delay: t, easing: EASE, fill: 'both' });
+        run(strip, [{ transform: 'none' }, { transform: 'translateY(' + (dir * 100) + '%)' }], { duration: 1700, delay: t, easing: REEL, fill: 'both' });
+        run(own, [{ transform: 'translateY(' + (-dir * strip.children.length * 100) + '%)' }, { transform: 'none' }], { duration: 1700, delay: t, easing: REEL, fill: 'both' });
+        /* 3: one move, the card grows out to its place on the page */
+        run(card, [{ transform: at }, { transform: 'none' }], { duration: 1200, delay: LIFT, easing: EASE, fill: 'forwards' });
+      });
+
+      /* 3: the blush lifts off the page and the rest of the words follow */
+      run(veil, [{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: LIFT + 80, easing: 'ease', fill: 'forwards' });
+      [].slice.call(document.querySelectorAll('.hero-words > :not(h1)')).forEach(function (node, i) {
+        run(node, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 800, delay: LIFT + 500 + i * 90, easing: EASE, fill: 'both' });
+      });
+
+      /* hand the page back to the stylesheet only once every part has landed */
+      Promise.all(all.map(function (a) { return a.finished; })).then(function () {
+        finish();
+        all.forEach(function (a) { a.cancel(); });
       });
     });
   })();

@@ -84,7 +84,8 @@ if (want('first')) for (const [w, h] of [[1440, 900], [1920, 1080], [1280, 720],
   const m = await p.evaluate(() => {
     const h1 = document.querySelector('h1'), r = h1.getBoundingClientRect(), box = document.querySelector('.hero-words').getBoundingClientRect();
     const range = document.createRange(); range.selectNodeContents(h1);
-    const lines = new Set([...range.getClientRects()].map(q => Math.round(q.top))).size;
+    const words = [...h1.querySelectorAll('.hw')]; // each word of the name is its own box, so a line is a row of those boxes
+    const lines = new Set((words.length ? words.map(x => x.getBoundingClientRect()) : [...range.getClientRects()]).map(q => Math.round(q.top / 4))).size;
     const btn = document.querySelector('.hero .button').getBoundingClientRect();
     const photos = [...document.querySelectorAll('.hero-photo')].map(e => { const q = e.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height), Math.round(q.top)]; });
     const cart = document.querySelector('.top-cart').getBoundingClientRect();
@@ -355,27 +356,40 @@ if (want('glide')) for (const [w, h] of [[1440, 900], [390, 844]]) {
 }
 
 // ---------- the opening: plays once, ends exactly where the page normally sits ----------
-if (want('opening')) for (const [w, h] of [[1440, 900], [390, 844]]) {
+if (want('opening')) for (const [w, h] of [[1440, 900], [1180, 820], [768, 1024], [390, 844], [844, 390]]) {
   const still = await open('index.html', w, h);
   const rest = await still.p.evaluate(() => { const r = document.querySelector('h1').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
+  const restCards = await still.p.evaluate(() => [...document.querySelectorAll('.hero-photo')].map(c => { const q = c.getBoundingClientRect(), g = getComputedStyle(c); return [q.left, q.top, q.width, q.height].map(Math.round).join() + ' ' + g.transform + ' ' + g.opacity + ' ' + getComputedStyle(c.querySelector('img')).transform; }));
   await still.ctx.close();
   const { p, ctx, errs } = await open('index.html', w, h, { intro: true });
   await p.waitForFunction(() => document.querySelector('.veil') && document.querySelector('h1'), null, { timeout: 5000 });
   const early = await p.evaluate(() => ({ on: document.documentElement.classList.contains('intro'), veil: getComputedStyle(document.querySelector('.veil')).display, line: getComputedStyle(document.querySelector('.hero-line')).opacity }));
   ok(early.on && early.veil === 'block', `${w}: the opening did not start (${JSON.stringify(early)})`);
   ok(early.line === '0', `${w}: the page's words show through before the name has arrived`);
-  await p.waitForTimeout(1300);
-  const mid = await p.evaluate(() => { const r = document.querySelector('h1').getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, l: r.left, r: r.right, o: +getComputedStyle(document.querySelector('h1')).opacity, iw: innerWidth, ih: innerHeight }; });
-  ok(Math.abs(mid.cx - mid.iw / 2) < 4 && Math.abs(mid.cy - mid.ih / 2) < 4, `${w}: the name is not in the middle of the screen during the opening (${Math.round(mid.cx)}, ${Math.round(mid.cy)})`);
-  ok(mid.l >= 8 && mid.r <= mid.iw - 8, `${w}: the name is wider than the screen during the opening`);
-  ok(mid.o > 0.9, `${w}: the name is not fully there after 1.3 s (${mid.o})`);
+  await p.waitForTimeout(1500);
+  const mid = await p.evaluate(() => {
+    const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+    const words = [...document.querySelectorAll('h1 .hw')].map(box);
+    const ink = { l: Math.min(...words.map(w => w.l)), t: Math.min(...words.map(w => w.t)), r: Math.max(...words.map(w => w.r)), b: Math.max(...words.map(w => w.b)) };
+    const cards = [...document.querySelectorAll('.hero-photo')].map(c => ({ ...box(c), o: +getComputedStyle(c).opacity, reel: c.querySelectorAll('.reel img').length }));
+    return { ink, cards, last: +getComputedStyle(document.querySelector('h1 .hw:last-child')).opacity, o: +getComputedStyle(document.querySelector('h1')).opacity, iw: innerWidth, ih: innerHeight };
+  });
+  ok(Math.abs((mid.ink.l + mid.ink.r) / 2 - mid.iw / 2) < 4, `${w}: the name is not in the middle of the screen during the opening (${Math.round((mid.ink.l + mid.ink.r) / 2)})`);
+  ok(mid.ink.l >= 8 && mid.ink.r <= mid.iw - 8, `${w}: the name is wider than the screen during the opening`);
+  ok(mid.o > 0.9 && mid.last > 0.9, `${w}: the name is not fully there after 1.5 s (${mid.o}, last word ${mid.last})`);
+  ok(mid.cards.length === 2 && mid.cards.every(c => c.o > 0.9 && c.reel === 3), `${w}: the two picture cards are not showing with their pictures during the opening (${JSON.stringify(mid.cards.map(c => [c.o, c.reel]))})`);
+  ok(mid.cards.every(c => c.l >= 8 && c.r <= mid.iw - 8 && c.t >= 8 && c.b <= mid.ih - 8), `${w}: a picture card runs off the screen during the opening`);
+  ok(mid.cards.every(c => c.r <= mid.ink.l || c.l >= mid.ink.r || c.t >= mid.ink.b || c.b <= mid.ink.t), `${w}: a picture card lies over the name during the opening`);
+  { const all = [mid.ink, ...mid.cards], top = Math.min(...all.map(x => x.t)), bot = Math.max(...all.map(x => x.b));
+    ok(Math.abs((top + bot) / 2 - mid.ih / 2) < mid.ih * 0.06, `${w}: the name and its cards do not sit in the middle of the screen (${Math.round(top)} to ${Math.round(bot)} of ${mid.ih})`); }
   await p.screenshot({ path: `shots/${which}-opening-${w}.jpg`, type: 'jpeg', quality: 80 });
-  await p.waitForTimeout(2600);
-  const end = await p.evaluate(sel => { const r = document.querySelector('h1').getBoundingClientRect(), c = document.documentElement.classList; return { on: c.contains('intro'), done: c.contains('intro-done'), veil: getComputedStyle(document.querySelector('.veil')).display, rect: [r.left, r.top, r.width, r.height].map(Math.round), tf: getComputedStyle(document.querySelector('h1')).transform, hidden: [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length && e.getBoundingClientRect().top < innerHeight && getComputedStyle(e).opacity !== '1').length, seen: sessionStorage.getItem('tcd-intro') }; }, SEQ);
+  await p.waitForTimeout(3000);
+  const end = await p.evaluate(sel => { const r = document.querySelector('h1').getBoundingClientRect(), c = document.documentElement.classList; return { on: c.contains('intro'), done: c.contains('intro-done'), veil: getComputedStyle(document.querySelector('.veil')).display, rect: [r.left, r.top, r.width, r.height].map(Math.round), tf: getComputedStyle(document.querySelector('h1')).transform, hidden: [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length && e.getBoundingClientRect().top < innerHeight && getComputedStyle(e).opacity !== '1').length, seen: sessionStorage.getItem('tcd-intro'), reels: document.querySelectorAll('.reel').length, cards: [...document.querySelectorAll('.hero-photo')].map(c => { const q = c.getBoundingClientRect(), g = getComputedStyle(c); return [q.left, q.top, q.width, q.height].map(Math.round).join() + ' ' + g.transform + ' ' + g.opacity + ' ' + getComputedStyle(c.querySelector('img')).transform; }) }; }, SEQ);
   ok(!end.on && end.done && end.veil === 'none', `${w}: the opening did not finish (${JSON.stringify(end)})`);
   ok(String(end.rect) === String(rest) && end.tf === 'none', `${w}: the name ends at ${end.rect}, normally ${rest}`);
   ok(end.hidden === 0, `${w}: ${end.hidden} first-screen element(s) still hidden after the opening`);
   ok(end.seen === '1', `${w}: the opening is not marked as seen`);
+  ok(end.reels === 0 && String(end.cards) === String(restCards), `${w}: the two photographs end at ${end.cards}, normally ${restCards}`);
   await p.reload({ waitUntil: 'commit' }); await p.waitForTimeout(250);
   ok(!(await p.evaluate(() => document.documentElement.classList.contains('intro'))), `${w}: the opening plays again on reload`);
   // someone who scrolls straight away is not kept waiting behind the cover
