@@ -1,4 +1,4 @@
-"""Resizes the raw photos in research/raw into assets/img and writes tools/pieces.out.json.
+"""Resizes the raw photos in research/raw into assets/img and writes tools/pieces.out.json and tools/scenes.out.json.
 Run: python -P tools/img.py
 """
 import json, os
@@ -18,3 +18,6 @@ def make(p):
     return q
 out = [make(p) for p in pieces]
 json.dump(out, open(os.path.join(here, 'pieces.out.json'), 'w', encoding='utf8'), indent=1, ensure_ascii=False)
+# photos that are not pieces for sale: the cover of a category, the workbench in About
+scenes = json.load(open(os.path.join(here, 'scenes.json'), encoding='utf8'))
+json.dump([make(p) for p in scenes], open(os.path.join(here, 'scenes.out.json'), 'w', encoding='utf8'), indent=1, ensure_ascii=False)

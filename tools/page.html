@@ -1,28 +1,5 @@
-<!doctype html>
-<html lang="en">
-<head>
-<title>The Carpenter's Daughter: vintage, painted and refinished furniture in Bowling Green, Kentucky</title>
-<meta name="description" content="Vintage, painted and refinished furniture, with gifts, florals, home decor and candles, in Bowling Green, Kentucky.">
-<!--HEAD-->
-<script>
-/* the opening: once per visit, never with reduced motion, and never left stuck */
-try {
-  if (!sessionStorage.getItem('tcd-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash) {
-    document.documentElement.classList.add('intro');
-    setTimeout(function () { document.documentElement.classList.remove('intro'); }, 6000);
-  }
-} catch (e) {}
-</script>
-</head>
-<body>
-<div class="veil" aria-hidden="true"></div>
-
-<!--TOP-->
-
-<main>
-
 <section class="hero">
-  <a class="hero-photo hero-a" href="shop.html#furniture" data-open="pedestal-table"><!--HERO:pedestal-table--></a>
+  <a class="hero-photo hero-a" href="piece/pedestal-table.html" style="view-transition-name:piece-pedestal-table"><!--HERO:pedestal-table--></a>
   <div class="hero-words">
     <h1>The Carpenter's Daughter</h1>
     <p class="hero-line">Vintage, painted and refinished furniture, with gifts, florals, home decor and candles.</p>
@@ -32,34 +9,54 @@ try {
       <a class="text-link" href="#find">Visit the shop</a>
     </div>
   </div>
-  <a class="hero-photo hero-b" href="shop.html#furniture" data-open="cream-nightstand"><!--HERO:cream-nightstand--></a>
+  <a class="hero-photo hero-b" href="piece/cream-nightstand.html" style="view-transition-name:piece-cream-nightstand"><!--HERO:cream-nightstand--></a>
 </section>
 
 <section class="band" id="shop" data-seq>
   <h2 class="title"><span>In the shop</span></h2>
-  <nav class="tiles" aria-label="Kinds of things in the shop">
+  <nav class="tiles" aria-label="Categories">
 <!--TILES-->
   </nav>
+</section>
+
+<section class="band" id="spot" data-seq>
+  <h2 class="title"><span>Just finished</span></h2>
+  <div class="spot">
+    <a class="spot-photo card" href="piece/turquoise-console.html" style="view-transition-name:piece-turquoise-console"><!--SPOT:IMG--></a>
+    <div class="spot-words">
+      <p class="kind-tag"><!--SPOT:TAG--></p>
+      <h3 class="spot-name"><a href="piece/turquoise-console.html"><!--SPOT:NAME--></a></h3>
+      <p class="spot-price"><!--SPOT:PRICE--></p>
+      <p class="spot-desc"><!--SPOT:DESC--></p>
+      <dl class="rows spot-rows">
+        <!--SPOT:ROWS-->
+      </dl>
+      <!--SPOT:BUY-->
+    </div>
+  </div>
 </section>
 
 <section class="band" id="new" data-seq>
   <h2 class="title"><span>New this week</span></h2>
   <div class="grid">
-<!--FEATURED-->
+<!--NEW-->
   </div>
   <p class="band-more"><a class="button" href="shop.html">Shop everything</a></p>
 </section>
 
 <section class="about" id="about">
   <div class="about-in" data-seq>
-    <h2 class="title"><span>About the shop</span></h2>
-    <p class="about-text">The Carpenter's Daughter is Julia's shop in Bowling Green, Kentucky. Old furniture comes in, gets repaired, painted or refinished by hand, and goes back out ready for another home.</p>
-    <p class="about-text">Around the furniture you'll find gifts, fresh and dried florals, home decor and candles, with new things arriving every week.</p>
-    <dl class="facts">
-      <div><dt>Run by</dt><dd>Julia</dd></div>
-      <div><dt>Where</dt><dd>Bowling Green, Kentucky</dd></div>
-      <div><dt>Open</dt><dd>Tuesday to Saturday</dd></div>
-    </dl>
+    <div class="about-photo card"><!--ABOUT:IMG--></div>
+    <div class="about-words">
+      <h2 class="title"><span>About the shop</span></h2>
+      <p class="about-text">The Carpenter's Daughter is Julia's shop in Bowling Green, Kentucky. Old furniture comes in, gets repaired, painted or refinished by hand, and goes back out ready for another home.</p>
+      <p class="about-text">Around the furniture you'll find gifts, fresh and dried florals, home decor and candles, with new things arriving every week.</p>
+      <dl class="facts">
+        <div><dt>Run by</dt><dd>Julia</dd></div>
+        <div><dt>Where</dt><dd>Bowling Green, Kentucky</dd></div>
+        <div><dt>Open</dt><dd>Tuesday to Saturday</dd></div>
+      </dl>
+    </div>
   </div>
 
   <div class="find" id="find" data-seq>
@@ -97,9 +94,3 @@ try {
     <p class="ask-small" id="ask-status" role="status"></p>
   </form>
 </section>
-
-</main>
-
-<!--END-->
-</body>
-</html>

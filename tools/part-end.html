@@ -1,30 +1,45 @@
+<section class="news" aria-labelledby="news-title">
+  <div class="news-in">
+    <div class="news-words">
+      <h2 class="news-title" id="news-title">First look at new pieces</h2>
+      <p>One short email when new furniture is finished. Nothing else.</p>
+    </div>
+    <form class="news-form" id="news-form" novalidate>
+      <label class="sr" for="news-email">Your email</label>
+      <input id="news-email" name="email" type="email" autocomplete="email" placeholder="Your email">
+      <button class="button" type="submit">Sign up</button>
+      <p class="news-status" id="news-status" role="status"></p>
+    </form>
+  </div>
+</section>
+
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col foot-name">
-      <a class="mark mark-big" href="index.html">The Carpenter's Daughter</a>
+      <a class="mark mark-big" href="{R}index.html">The Carpenter's Daughter</a>
       <p>Vintage, painted and refinished furniture, gifts, florals, home decor and candles.</p>
       <p>Bowling Green, Kentucky</p>
     </div>
     <nav class="foot-col" aria-label="The shop">
       <p class="label">Shop</p>
-      <a href="shop.html#furniture">Furniture</a>
-      <a href="shop.html#gifts">Gifts</a>
-      <a href="shop.html#florals">Florals</a>
-      <a href="shop.html#decor">Home decor</a>
-      <a href="shop.html#candles">Candles</a>
+      <a href="{R}furniture.html">Furniture</a>
+      <a href="{R}gifts.html">Gifts</a>
+      <a href="{R}florals.html">Florals</a>
+      <a href="{R}home-decor.html">Home decor</a>
+      <a href="{R}candles.html">Candles</a>
     </nav>
     <div class="foot-col">
       <p class="label">Visit</p>
       <p>123 Main Street<br>Bowling Green, KY 42101</p>
       <p>Tuesday to Saturday, 10 to 5</p>
-      <a href="@@#about">About the shop</a>
+      <a href="{H}#about">About the shop</a>
     </div>
     <div class="foot-col">
       <p class="label">Say hello</p>
       <p>(270) 555-0142</p>
       <p>hello@thecarpentersdaughterky.com</p>
       <p>@thecarpentersdaughterky</p>
-      <a href="@@#ask">Send a note</a>
+      <a href="{H}#ask">Send a note</a>
     </div>
   </div>
   <p class="foot-base"><span>&copy; 2026 The Carpenter's Daughter</span> <span>Sample site by STOHRX</span></p>
@@ -47,30 +62,9 @@
   </div>
   <div class="cart-empty" id="cart-empty">
     <p>Your cart is empty.</p>
-    <a class="button" href="shop.html">Shop</a>
+    <a class="button" href="{R}shop.html">Shop</a>
   </div>
 </dialog>
 
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
-  <div class="sheet-photo"><img id="sheet-img" alt="" width="1600" height="2400"></div>
-  <div class="sheet-body">
-    <p class="sheet-kind" id="sheet-kind">Furniture</p>
-    <h2 class="sheet-name" id="sheet-name">Piece</h2>
-    <p class="sheet-price" id="sheet-price">$0</p>
-    <p class="sheet-desc" id="sheet-desc"></p>
-    <dl class="rows sheet-rows">
-      <div><dt>Size</dt><dd id="sheet-size"></dd></div>
-      <div><dt>Getting it home</dt><dd id="sheet-ship"></dd></div>
-    </dl>
-    <div class="sheet-actions">
-      <button class="button" type="button" id="sheet-add">Add to cart</button>
-      <button class="text-link" type="button" id="sheet-cart" data-cart-open hidden>View cart</button>
-    </div>
-  </div>
-  <button class="x sheet-close" type="button" id="sheet-close" aria-label="Close">
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
-  </button>
-</dialog>
-
-<script type="application/json" id="pieces"><!--JSON--></script>
-<script src="app.js" defer></script>
+<script src="{R}data.js" defer></script>
+<script src="{R}app.js" defer></script>

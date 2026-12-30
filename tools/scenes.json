@@ -1,0 +1,6 @@
+[
+ {"id": "4959835", "slug": "scene-furniture", "alt": "A white dressing table with an oval mirror and a white bench in a pale panelled room"},
+ {"id": "6952333", "slug": "scene-decor", "alt": "A white ring-shaped vase and a small white jar with dried stems on a white table"},
+ {"id": "8533393", "slug": "scene-candles", "alt": "A white candle with a wooden wick in a clear glass jar", "crop": [0, 0.1667, 1, 1]},
+ {"id": "6816396", "slug": "scene-brushes", "alt": "Paint brushes standing in a paint-marked cup on a workbench"}
+]

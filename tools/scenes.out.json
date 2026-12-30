@@ -1,0 +1,30 @@
+[
+ {
+  "id": "4959835",
+  "slug": "scene-furniture",
+  "alt": "A white dressing table with an oval mirror and a white bench in a pale panelled room",
+  "w": 1800,
+  "h": 2700
+ },
+ {
+  "id": "6952333",
+  "slug": "scene-decor",
+  "alt": "A white ring-shaped vase and a small white jar with dried stems on a white table",
+  "w": 1800,
+  "h": 2700
+ },
+ {
+  "id": "8533393",
+  "slug": "scene-candles",
+  "alt": "A white candle with a wooden wick in a clear glass jar",
+  "w": 1800,
+  "h": 2250
+ },
+ {
+  "id": "6816396",
+  "slug": "scene-brushes",
+  "alt": "Paint brushes standing in a paint-marked cup on a workbench",
+  "w": 1800,
+  "h": 2700
+ }
+]

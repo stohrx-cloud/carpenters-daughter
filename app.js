@@ -1,9 +1,11 @@
-/* The Carpenter's Daughter sample: the opening, the cart, the piece view, the shop's categories. No libraries. */
+/* The Carpenter's Daughter sample: the opening, the cart, add-to-cart buttons, sorting, the two forms. No libraries. */
 (function () {
   'use strict';
 
   var root = document.documentElement;
-  var data = JSON.parse(document.getElementById('pieces').textContent);
+  var data = window.TCD || { kinds: {}, pieces: [] };
+  /* pages inside piece/ sit one folder down, so pictures and links start from the top of the site */
+  var ROOT = root.dataset.root || '';
   var bySlug = {};
   data.pieces.forEach(function (p) { bySlug[p.slug] = p; });
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,10 +118,14 @@
   function row(slug) {
     var p = bySlug[slug], q = cart[slug];
     var r = el('div', 'cart-row');
+    var href = ROOT + 'piece/' + slug + '.html';
+    var thumb = el('a', 'cart-thumb'); thumb.href = href; thumb.tabIndex = -1; thumb.setAttribute('aria-hidden', 'true');
     var img = el('img');
-    img.src = 'assets/img/' + slug + '-480.webp'; img.width = p.w; img.height = p.h; img.alt = p.alt;
-    r.appendChild(img);
-    r.appendChild(el('span', 'cart-name', p.name));
+    img.src = ROOT + 'assets/img/' + slug + '-480.webp'; img.width = p.w; img.height = p.h; img.alt = '';
+    thumb.appendChild(img);
+    r.appendChild(thumb);
+    var name = el('a', 'cart-name', p.name); name.href = href;
+    r.appendChild(name);
     r.appendChild(el('span', 'cart-price', money(p.price * q)));
     r.appendChild(el('span', 'cart-meta', p.one ? 'One of a kind' : (q > 1 ? money(p.price) + ' each' : data.kinds[p.kind])));
     var tools = el('div', 'cart-tools');
@@ -149,7 +155,14 @@
     cartItems.hidden = cartFoot.hidden = n === 0;
     cartEmpty.hidden = n !== 0;
     cartSum.textContent = money(total());
-    syncSheet();
+
+    /* the large button on a piece's page, and on the home page's featured piece */
+    document.querySelectorAll('[data-buy]').forEach(function (b) {
+      var p = bySlug[b.dataset.buy], q = cart[p.slug] || 0;
+      b.textContent = !q ? 'Add to cart' : (p.one ? 'In your cart' : 'Add another');
+      b.disabled = !!(q && p.one);
+    });
+    document.querySelectorAll('[data-in-cart]').forEach(function (b) { b.hidden = !cart[b.dataset.inCart]; });
   }
 
   function bump() {
@@ -179,9 +192,9 @@
     save(); render();
   }
 
-  /* hold the page still behind the cart or a piece, without the page jumping sideways when its scrollbar goes */
+  /* hold the page still behind the cart, without the page jumping sideways when its scrollbar goes */
   function hold() {
-    var on = cartBox.open || sheet.open;
+    var on = cartBox.open;
     if (on === root.classList.contains('is-held')) return;
     root.style.paddingRight = on ? (window.innerWidth - root.clientWidth) + 'px' : '';
     root.classList.toggle('is-held', on);
@@ -189,7 +202,6 @@
 
   function openCart() {
     toast.hidden = true;
-    if (sheet.open) sheet.close();
     if (!cartBox.open && cartBox.showModal) cartBox.showModal();
     hold();
   }
@@ -209,107 +221,31 @@
     if ((b = t.closest('[data-inc]'))) { change(b.dataset.inc, 1); return; }
     if ((b = t.closest('[data-dec]'))) { change(b.dataset.dec, -1); return; }
     if ((b = t.closest('[data-remove]'))) { delete cart[b.dataset.remove]; save(); render(); return; }
-    var open = t.closest('[data-open]');
-    if (open && sheet.showModal) { ev.preventDefault(); openSheet(open.dataset.open); }
+    if ((b = t.closest('[data-buy]'))) { add(b.dataset.buy); say(bySlug[b.dataset.buy].name + ' added'); }
   });
   cartBox.addEventListener('click', function (ev) { if (ev.target === cartBox) cartBox.close(); });
   document.getElementById('cart-go').addEventListener('click', function () {
     cartNote.textContent = 'This is a sample shop, so checkout is not switched on yet. On the live site this step takes the card payment.';
   });
 
-  /* ---------- the piece view ---------- */
-  var sheet = document.getElementById('sheet');
-  var sheetImg = document.getElementById('sheet-img');
-  var sheetAdd = document.getElementById('sheet-add');
-  var sheetCart = document.getElementById('sheet-cart');
-  var current = null;
-
-  function syncSheet() {
-    if (!current) return;
-    var p = bySlug[current], q = cart[current] || 0;
-    sheetAdd.textContent = !q ? 'Add to cart' : (p.one ? 'In your cart' : 'Add another');
-    sheetAdd.disabled = !!(q && p.one);
-    sheetAdd.style.opacity = sheetAdd.disabled ? '0.55' : '';
-    sheetCart.hidden = !q;
-  }
-
-  function openSheet(slug) {
-    var p = bySlug[slug];
-    if (!p) return;
-    current = slug;
-    sheetImg.removeAttribute('srcset');
-    sheetImg.src = 'assets/img/' + slug + '-480.webp';
-    sheetImg.width = p.w; sheetImg.height = p.h; sheetImg.alt = p.alt;
-    /* a wide photo is cropped to the tall box, so it is drawn larger than the box and needs the bigger file */
-    var grow = Math.max(1, (p.w / p.h) / 0.8);
-    sheetImg.sizes = '(max-width: 699px) ' + Math.round(100 * grow) + 'vw, ' + Math.round(480 * grow) + 'px';
-    sheetImg.srcset = ['480', '960', '1600'].map(function (w) { return 'assets/img/' + slug + '-' + w + '.webp ' + w + 'w'; }).join(', ');
-    document.getElementById('sheet-kind').textContent = data.kinds[p.kind] + (p.one ? ' \u00b7 One of a kind' : '');
-    document.getElementById('sheet-name').textContent = p.name;
-    document.getElementById('sheet-price').textContent = money(p.price);
-    document.getElementById('sheet-desc').textContent = p.desc;
-    document.getElementById('sheet-size').textContent = p.size;
-    document.getElementById('sheet-ship').textContent = p.kind === 'furniture' ? 'Pickup, or delivery for $45' : 'Pickup, or shipping for $8';
-    syncSheet();
-    sheet.showModal();
-    sheet.scrollTop = 0;   /* the browser scrolls to the first button; start at the photo instead */
-    hold();
-  }
-
-  sheetAdd.addEventListener('click', function () { if (current) add(current); });
-  document.getElementById('sheet-close').addEventListener('click', function () { sheet.close(); });
-  sheet.addEventListener('click', function (ev) { if (ev.target === sheet) sheet.close(); });
-  sheet.addEventListener('close', function () { current = null; hold(); });
-
-  /* ---------- the shop page: one category at a time, and sorting ---------- */
+  /* ---------- a category's page: sorting its pieces ---------- */
   (function () {
-    var bar = document.getElementById('cats');
-    if (!bar) return;
-    var links = [].slice.call(bar.querySelectorAll('a'));
-    var sections = [].slice.call(document.querySelectorAll('[data-kind]'));
     var sort = document.getElementById('sort');
-
-    function show(cat, quiet) {
-      if (cat && !data.kinds[cat]) cat = '';
-      if (quiet) document.body.classList.add('is-still');
-      sections.forEach(function (s) { s.hidden = !!cat && s.dataset.kind !== cat; });
-      links.forEach(function (a) {
-        if (a.dataset.cat === cat) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-      });
-      document.body.classList.toggle('is-one', !!cat);
-    }
-
-    bar.addEventListener('click', function (ev) {
-      var a = ev.target.closest('a');
-      if (!a) return;
-      ev.preventDefault();
-      var cat = a.dataset.cat;
-      show(cat, true);
-      try { history.replaceState(null, '', cat ? '#' + cat : location.pathname + location.search); } catch (e) { /* file pages in some browsers */ }
-      var top = bar.getBoundingClientRect().top + window.scrollY - 24;
-      if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'auto' });
-    });
-    /* a link to one category lands at the top of the shop, not part-way down where that section used to start */
-    function toTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }
-    window.addEventListener('hashchange', function () { show(location.hash.slice(1), true); if (data.kinds[location.hash.slice(1)]) toTop(); });
-
-    sort.addEventListener('change', function () {
+    var grid = document.querySelector('.kind .grid');
+    if (!sort || !grid) return;
+    function order() {
       var how = sort.value;
-      document.body.classList.add('is-still');
-      sections.forEach(function (s) {
-        var grid = s.querySelector('.grid');
-        var cards = [].slice.call(grid.children);
-        cards.sort(function (a, b) {
-          if (how === 'low') return a.dataset.price - b.dataset.price || a.dataset.n - b.dataset.n;
-          if (how === 'high') return b.dataset.price - a.dataset.price || a.dataset.n - b.dataset.n;
-          return a.dataset.n - b.dataset.n;
-        });
-        cards.forEach(function (c) { grid.appendChild(c); });
+      var cards = [].slice.call(grid.children);
+      cards.sort(function (a, b) {
+        if (how === 'low') return a.dataset.price - b.dataset.price || a.dataset.n - b.dataset.n;
+        if (how === 'high') return b.dataset.price - a.dataset.price || a.dataset.n - b.dataset.n;
+        return a.dataset.n - b.dataset.n;
       });
-    });
-
-    show(location.hash.slice(1), false);
-    if (data.kinds[location.hash.slice(1)]) { toTop(); window.addEventListener('load', function () { if (data.kinds[location.hash.slice(1)]) toTop(); }); }
+      cards.forEach(function (c) { grid.appendChild(c); });
+    }
+    sort.addEventListener('change', function () { document.body.classList.add('is-still'); order(); });
+    /* coming back to the page, the browser may have kept the choice */
+    if (sort.value) { document.body.classList.add('is-still'); order(); }
   })();
 
   /* ---------- the note form (sample: nothing leaves the page) ---------- */
@@ -324,6 +260,34 @@
       status.textContent = 'Thank you. This sample is not connected to an inbox yet, so the note was not sent.';
     });
   }
+
+  /* ---------- the mailing list (sample: nothing leaves the page) ---------- */
+  var news = document.getElementById('news-form');
+  if (news) {
+    var newsStatus = document.getElementById('news-status');
+    news.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var mail = news.elements.email;
+      if (!/^\S+@\S+\.\S+$/.test(mail.value.trim())) { newsStatus.textContent = 'Add your email first.'; mail.focus(); return; }
+      newsStatus.textContent = 'Thank you. This sample is not connected to a mailing list yet, so nothing was saved.';
+    });
+  }
+
+  /* the cart is shared by every page: if it changes in another tab, or on the way back to this one, catch up */
+  function reload() {
+    var next = {};
+    try {
+      var got = JSON.parse(localStorage.getItem(KEY) || '{}');
+      Object.keys(got).forEach(function (s) {
+        var q = Math.floor(got[s]);
+        if (bySlug[s] && q > 0) next[s] = bySlug[s].one ? 1 : Math.min(q, 20);
+      });
+    } catch (e) { return; }
+    cart = next;
+    render();
+  }
+  window.addEventListener('storage', function (ev) { if (ev.key === KEY) reload(); });
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted) reload(); });
 
   /* ---------- entrances: each band arrives once, as it comes into view ---------- */
   var targets = document.querySelectorAll('[data-seq], [data-reveal]');

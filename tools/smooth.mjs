@@ -1,12 +1,14 @@
-// node tools/smooth.mjs [chrome|webkit]   scrolls the page and reports slow frames and layout shifts
+// node tools/smooth.mjs [chrome|webkit]   scrolls each kind of page and reports slow frames and layout shifts
 import { chromium, webkit } from './pw.mjs';
+import { serve } from './serve.mjs';
 const which = process.argv[2] || 'chrome';
+const site = await serve();
 const b = which === 'webkit' ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
-for (const page of ['index.html', 'shop.html']) for (const [w, h] of [[1440, 900], [390, 844]]) {
+for (const page of ['index.html', 'shop.html', 'furniture.html', 'piece/turquoise-console.html']) for (const [w, h] of [[1440, 900], [390, 844]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h } });
   await ctx.addInitScript(() => { try { sessionStorage.setItem('tcd-intro', '1'); } catch (e) {} });
   const p = await ctx.newPage();
-  await p.goto('file:///' + process.cwd().replace(/\\/g, '/') + '/' + page, { waitUntil: 'load' });
+  await p.goto(site.url + page, { waitUntil: 'load' });
   await p.waitForTimeout(1500);
   const r = await p.evaluate(() => new Promise(done => {
     let cls = 0;
@@ -22,3 +24,4 @@ for (const page of ['index.html', 'shop.html']) for (const [w, h] of [[1440, 900
   await ctx.close();
 }
 await b.close();
+await site.close();
