@@ -2,3 +2,8 @@ research/
 shots/
 .taste-skill/
 node_modules/
+NOTES.md
+tools/search.mjs
+tools/get.py
+tools/sheet.py
+tools/credits.mjs
