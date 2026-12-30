@@ -1,0 +1,76 @@
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col foot-name">
+      <a class="mark mark-big" href="index.html">The Carpenter's Daughter</a>
+      <p>Vintage, painted and refinished furniture, gifts, florals, home decor and candles.</p>
+      <p>Bowling Green, Kentucky</p>
+    </div>
+    <nav class="foot-col" aria-label="The shop">
+      <p class="label">Shop</p>
+      <a href="shop.html#furniture">Furniture</a>
+      <a href="shop.html#gifts">Gifts</a>
+      <a href="shop.html#florals">Florals</a>
+      <a href="shop.html#decor">Home decor</a>
+      <a href="shop.html#candles">Candles</a>
+    </nav>
+    <div class="foot-col">
+      <p class="label">Visit</p>
+      <p>123 Main Street<br>Bowling Green, KY 42101</p>
+      <p>Tuesday to Saturday, 10 to 5</p>
+      <a href="@@#about">About the shop</a>
+    </div>
+    <div class="foot-col">
+      <p class="label">Say hello</p>
+      <p>(270) 555-0142</p>
+      <p>hello@thecarpentersdaughterky.com</p>
+      <p>@thecarpentersdaughterky</p>
+      <a href="@@#ask">Send a note</a>
+    </div>
+  </div>
+  <p class="foot-base"><span>&copy; 2026 The Carpenter's Daughter</span> <span>Sample site by STOHRX</span></p>
+</footer>
+
+<div class="toast" id="toast" role="status" hidden><span id="toast-text">Added to your cart</span> <button type="button" data-cart-open>View cart</button></div>
+
+<dialog class="cart" id="cart" aria-labelledby="cart-title">
+  <div class="cart-head">
+    <h2 id="cart-title">Your cart</h2>
+    <button class="x" type="button" data-cart-close aria-label="Close the cart">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
+    </button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-foot" id="cart-foot">
+    <p class="cart-sum"><span>Subtotal</span> <span id="cart-sum">$0</span></p>
+    <p class="cart-note" id="cart-note">Tax and delivery are added at checkout. Furniture is pickup or local delivery.</p>
+    <button class="button" type="button" id="cart-go">Checkout</button>
+  </div>
+  <div class="cart-empty" id="cart-empty">
+    <p>Your cart is empty.</p>
+    <a class="button" href="shop.html">Shop</a>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
+  <div class="sheet-photo"><img id="sheet-img" alt="" width="1600" height="2400"></div>
+  <div class="sheet-body">
+    <p class="sheet-kind" id="sheet-kind">Furniture</p>
+    <h2 class="sheet-name" id="sheet-name">Piece</h2>
+    <p class="sheet-price" id="sheet-price">$0</p>
+    <p class="sheet-desc" id="sheet-desc"></p>
+    <dl class="rows sheet-rows">
+      <div><dt>Size</dt><dd id="sheet-size"></dd></div>
+      <div><dt>Getting it home</dt><dd id="sheet-ship"></dd></div>
+    </dl>
+    <div class="sheet-actions">
+      <button class="button" type="button" id="sheet-add">Add to cart</button>
+      <button class="text-link" type="button" id="sheet-cart" data-cart-open hidden>View cart</button>
+    </div>
+  </div>
+  <button class="x sheet-close" type="button" id="sheet-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
+  </button>
+</dialog>
+
+<script type="application/json" id="pieces"><!--JSON--></script>
+<script src="app.js" defer></script>

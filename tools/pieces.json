@@ -1,212 +1,374 @@
 [
  {
-  "id": 17872448,
-  "slug": "turquoise-console",
-  "kind": "furniture",
-  "name": "Turquoise console",
-  "alt": "A carved console table painted turquoise, with a pink lamp and flowers on top"
- },
- {
   "id": 8135292,
   "slug": "pink-desk",
   "kind": "furniture",
   "name": "Pink writing desk and chair",
   "alt": "A writing desk and armchair painted pale pink, with carved legs, against a plain wall",
-  "src": "hero-8135292"
+  "src": "hero-8135292",
+  "price": 420,
+  "size": "Desk 48 × 22 × 30 in",
+  "desc": "Writing desk with three drawers and its matching armchair, both painted pale pink. Sold as a pair.",
+  "one": true
+ },
+ {
+  "id": 17872448,
+  "slug": "turquoise-console",
+  "kind": "furniture",
+  "name": "Turquoise console",
+  "alt": "A carved console table painted turquoise, with a pink lamp and flowers on top",
+  "price": 485,
+  "size": "54 × 18 × 34 in",
+  "desc": "Carved console with three drawers and two doors, repainted turquoise and lightly distressed. Brass pulls.",
+  "one": true
+ },
+ {
+  "id": 7176281,
+  "slug": "pedestal-table",
+  "kind": "furniture",
+  "name": "White pedestal table",
+  "alt": "A small white pedestal table with a painted drawer, a pink vase of roses on top and a floral footstool beside it",
+  "price": 165,
+  "size": "16 × 16 × 30 in",
+  "desc": "Small round table with one hand-painted drawer and a lower shelf, finished in soft white.",
+  "one": true
  },
  {
   "id": 9914680,
   "slug": "sage-nightstand",
   "kind": "furniture",
   "name": "Sage green nightstand",
-  "alt": "A two-drawer nightstand painted sage green, standing in a corner"
+  "alt": "A two-drawer nightstand painted sage green, standing in a corner",
+  "price": 195,
+  "size": "24 × 16 × 28 in",
+  "desc": "Two-drawer nightstand in sage green with raised detail on the drawer fronts and a waxed wood top.",
+  "one": true
  },
  {
   "id": 8135247,
   "slug": "white-gold-cabinet",
   "kind": "furniture",
   "name": "White and gold cabinet",
-  "alt": "A tall white two-door cabinet with gold trim on curved legs"
+  "alt": "A tall white two-door cabinet with gold trim on curved legs",
+  "price": 640,
+  "size": "44 × 18 × 56 in",
+  "desc": "Tall two-door cabinet on curved legs, painted white with gold trim. Two shelves inside.",
+  "one": true
  },
  {
   "id": 4545144,
   "slug": "french-armchair",
   "kind": "furniture",
   "name": "French armchair",
-  "alt": "A carved French armchair with a white jug of pink hydrangeas on the seat"
+  "alt": "A carved French armchair with a white jug of pink hydrangeas on the seat",
+  "price": 325,
+  "size": "26 × 24 × 36 in",
+  "desc": "Carved French armchair, cleaned and waxed, with a firm seat. The jug and flowers are not included.",
+  "one": true
+ },
+ {
+  "id": 11344035,
+  "slug": "cream-nightstand",
+  "kind": "furniture",
+  "name": "Cream nightstand",
+  "alt": "A cream nightstand with one drawer, a lamp and a jar of baby's breath on top",
+  "price": 175,
+  "size": "20 × 16 × 27 in",
+  "desc": "One-drawer nightstand with a lower shelf, painted cream. The drawer runs smoothly.",
+  "one": true
  },
  {
   "id": 17960262,
   "slug": "whitewashed-chest",
   "kind": "furniture",
   "name": "Whitewashed chest",
-  "alt": "A whitewashed chest of drawers with a basket of flowers and three blue bottles on top"
+  "alt": "A whitewashed chest of drawers with a basket of flowers and three blue bottles on top",
+  "price": 395,
+  "size": "36 × 18 × 44 in",
+  "desc": "Tall chest of five drawers, whitewashed and distressed, with a dark waxed top.",
+  "one": true
  },
  {
   "id": 31921195,
   "slug": "painted-bench",
   "kind": "furniture",
   "name": "Painted bench",
-  "alt": "A whitewashed wooden bench with a band of painted flowers"
+  "alt": "A whitewashed wooden bench with a band of painted flowers",
+  "price": 360,
+  "size": "60 × 20 × 38 in",
+  "desc": "Farmhouse bench with a hand-painted flower border on the back rail and apron. Seats three.",
+  "one": true
  },
  {
   "id": 5644688,
   "slug": "carved-dresser",
   "kind": "furniture",
   "name": "Carved white dresser",
-  "alt": "Close view of a white dresser with carved drawer fronts and brass pulls"
+  "alt": "Close view of a white dresser with carved drawer fronts and brass pulls",
+  "price": 545,
+  "size": "46 × 20 × 32 in",
+  "desc": "Bow-front dresser with carved detail, painted white and rubbed back at the edges. Original hardware.",
+  "one": true
  },
  {
   "id": 18524941,
   "slug": "mustard-armchair",
   "kind": "furniture",
   "name": "Mustard armchair",
-  "alt": "A buttoned armchair in mustard velvet with a carved wood frame"
+  "alt": "A buttoned armchair in mustard velvet with a carved wood frame",
+  "price": 380,
+  "size": "30 × 30 × 36 in",
+  "desc": "Button-back armchair in mustard velvet on a dark carved frame. The frame has been refinished.",
+  "one": true
  },
  {
   "id": 8112354,
   "slug": "white-hutch",
   "kind": "furniture",
   "name": "White kitchen hutch",
-  "alt": "A white kitchen hutch with glass doors, glasses and cookbooks inside"
+  "alt": "A white kitchen hutch with glass doors, glasses and cookbooks inside",
+  "price": 520,
+  "size": "34 × 18 × 70 in",
+  "desc": "Kitchen hutch with glass doors above and cupboards below, repainted white.",
+  "one": true
  },
  {
   "id": 7218824,
   "slug": "round-side-table",
   "kind": "furniture",
   "name": "Round side table",
-  "alt": "A round side table with a white vase of dried flowers"
+  "alt": "A round side table with a white vase of dried flowers",
+  "price": 85,
+  "size": "16 × 16 × 22 in",
+  "desc": "Round tray-top side table on a white metal base. The tray lifts off.",
+  "one": true
  },
  {
   "id": 8171932,
   "slug": "cream-cupboard",
   "kind": "furniture",
   "name": "Cream cupboard",
-  "alt": "A small cream cupboard with a lamp on it, between two chairs"
+  "alt": "A small cream cupboard with a lamp on it, between two chairs",
+  "price": 290,
+  "size": "30 × 16 × 34 in",
+  "desc": "Small cupboard with two doors and one drawer, in its old cream paint, cleaned and sealed.",
+  "one": true
+ },
+ {
+  "id": 37334296,
+  "slug": "cream-dresser",
+  "kind": "furniture",
+  "name": "Cream dresser",
+  "alt": "A long cream dresser with six drawers against a green wall, with flowers and books on top",
+  "price": 460,
+  "size": "52 × 20 × 34 in",
+  "desc": "Long dresser with six drawers, painted cream, with antiqued pulls.",
+  "one": true
  },
  {
   "id": 7410461,
   "slug": "ribbon-boxes",
   "kind": "gifts",
-  "name": "Gift boxes with ribbon",
+  "name": "Ribbon gift box",
   "alt": "Two kraft gift boxes tied with pink and green ribbon",
   "crop": [
    0.14,
    0,
    1,
    1
-  ]
+  ],
+  "price": 14,
+  "size": "8 × 6 × 3 in",
+  "desc": "Kraft gift box with a clear lid, tied with satin ribbon."
  },
  {
   "id": 5802138,
   "slug": "print-wrapped",
   "kind": "gifts",
-  "name": "Print-wrapped gifts",
-  "alt": "Three small gifts wrapped in black and white print paper, tied with twine"
+  "name": "Winter print gift wrap",
+  "alt": "Three small gifts wrapped in black and white print paper, tied with twine",
+  "price": 12,
+  "size": "Three sheets, 20 × 28 in",
+  "desc": "Three sheets of forest-print wrapping paper with a spool of jute twine."
  },
  {
   "id": 35042085,
   "slug": "kraft-box",
   "kind": "gifts",
   "name": "Wax-sealed kraft box",
-  "alt": "A kraft gift box tied with white cord, a red wax seal and a sprig of green"
+  "alt": "A kraft gift box tied with white cord, a red wax seal and a sprig of green",
+  "price": 16,
+  "size": "9 × 6 × 2 in",
+  "desc": "Kraft box tied with cotton cord and finished with a red wax seal and a sprig of green."
  },
  {
   "id": 29873585,
   "slug": "wrapped-pair",
   "kind": "gifts",
-  "name": "Wrapped pair",
-  "alt": "Two wrapped gifts, one green and one navy, tied with silver ribbon"
+  "name": "Gift wrapping for two",
+  "alt": "Two wrapped gifts, one green and one navy, tied with silver ribbon",
+  "price": 10,
+  "size": "For two small pieces",
+  "desc": "Have two small pieces from the shop wrapped in sage and navy paper with ribbon."
  },
  {
   "id": 8958715,
   "slug": "peonies",
   "kind": "florals",
-  "name": "Pink peonies",
-  "alt": "A bunch of pink peonies lying on a white dresser"
+  "name": "Peony bunch",
+  "alt": "A bunch of pink peonies lying on a white dresser",
+  "price": 38,
+  "size": "About 16 in tall",
+  "desc": "A bunch of seven pink peonies, wrapped in paper."
  },
  {
   "id": 35168511,
   "slug": "blue-white-arrangement",
   "kind": "florals",
   "name": "Blue arrangement",
-  "alt": "Blue and white flowers with grey leaves in a blue vase"
+  "alt": "Blue and white flowers with grey leaves in a blue vase",
+  "price": 54,
+  "size": "About 18 in tall",
+  "desc": "Blue and white arrangement with eucalyptus in a ribbed ceramic vase."
  },
  {
   "id": 4272611,
   "slug": "bud-vases",
   "kind": "florals",
-  "name": "Bud vases",
-  "alt": "Single stems standing in a row of small glass bud vases"
+  "name": "Bud vases, set of five",
+  "alt": "Single stems standing in a row of small glass bud vases",
+  "price": 32,
+  "size": "Each about 5 in tall",
+  "desc": "Five small glass bud vases. Stems are not included."
  },
  {
   "id": 16096049,
   "slug": "dried-bunches",
   "kind": "florals",
-  "name": "Dried flower bunches",
-  "alt": "Bunches of small dried white flowers wrapped in paper, in a basket"
+  "name": "Dried flower bunch",
+  "alt": "Bunches of small dried white flowers wrapped in paper, in a basket",
+  "price": 24,
+  "size": "About 14 in tall",
+  "desc": "A paper-wrapped bunch of dried daisies and grasses. Keeps for a year or more."
  },
  {
   "id": 10311051,
   "slug": "leaf-wreath",
   "kind": "florals",
   "name": "Leaf wreath",
-  "alt": "A wreath of green leaves on a white surface"
+  "alt": "A wreath of green leaves on a white surface",
+  "price": 46,
+  "size": "14 in across",
+  "desc": "Wreath of pressed green leaves on a wire ring."
+ },
+ {
+  "id": 30685002,
+  "slug": "red-bouquet",
+  "kind": "florals",
+  "name": "Dried red bouquet",
+  "alt": "A dried bouquet in reds and oranges tied with white ribbon",
+  "price": 34,
+  "size": "About 15 in tall",
+  "desc": "Dried bouquet in reds and oranges, tied with white ribbon."
+ },
+ {
+  "id": 4499854,
+  "slug": "milk-can-peonies",
+  "kind": "florals",
+  "name": "Peonies in a milk can",
+  "alt": "Pale pink peonies in a white enamel milk can on a wooden table",
+  "price": 58,
+  "size": "About 20 in tall",
+  "desc": "Pale pink peonies arranged in a white enamel milk can. The can is yours to keep."
+ },
+ {
+  "id": 14754054,
+  "slug": "watering-can-posy",
+  "kind": "florals",
+  "name": "Garden posy",
+  "alt": "Peach and pink garden flowers arranged in a galvanised watering can",
+  "price": 48,
+  "size": "About 18 in tall",
+  "desc": "Peach and pink garden flowers in a galvanised watering can."
  },
  {
   "id": 6805522,
   "slug": "stoneware-vases",
   "kind": "decor",
-  "name": "Stoneware vases",
-  "alt": "Seven stoneware vases in cream and brown on a white cloth"
+  "name": "Stoneware vases, set of three",
+  "alt": "Seven stoneware vases in cream and brown on a white cloth",
+  "price": 64,
+  "size": "Tallest 9 in",
+  "desc": "Three stoneware vases in cream, sand and rust."
  },
  {
   "id": 19193216,
   "slug": "white-urns",
   "kind": "decor",
-  "name": "White urns",
-  "alt": "Two white ceramic urns against a white wall"
+  "name": "White urns, pair",
+  "alt": "Two white ceramic urns against a white wall",
+  "price": 72,
+  "size": "14 in and 8 in tall",
+  "desc": "A tall and a small urn in matte white, each with two small handles."
  },
  {
   "id": 4207780,
   "slug": "ribbed-vase",
   "kind": "decor",
   "name": "Ribbed white vase",
-  "alt": "A ribbed white vase holding two dried palm leaves, on a marble block"
+  "alt": "A ribbed white vase holding two dried palm leaves, on a marble block",
+  "price": 36,
+  "size": "10 in tall",
+  "desc": "White ceramic vase with three stacked rings. Dried palm leaves are not included."
  },
  {
   "id": 26634882,
   "slug": "small-vases",
   "kind": "decor",
-  "name": "Small vases",
-  "alt": "Five small ribbed vases in pink, yellow, cream and grey"
+  "name": "Small ceramic vase",
+  "alt": "Five small ribbed vases in pink, yellow, cream and grey",
+  "price": 26,
+  "size": "About 5 in tall",
+  "desc": "Small ribbed ceramic vase in mustard."
  },
  {
   "id": 28750459,
   "slug": "twine-candles",
   "kind": "candles",
-  "name": "Jar candles with twine",
-  "alt": "Two white candles in glass jars tied with twine"
+  "name": "Jar candle with twine",
+  "alt": "Two white candles in glass jars tied with twine",
+  "price": 16,
+  "size": "8 oz, about 40 hours",
+  "desc": "Soy wax candle in a glass jar, tied with twine. Scent: orange blossom."
  },
  {
   "id": 6755741,
   "slug": "small-jar-candles",
   "kind": "candles",
-  "name": "Small jar candles",
-  "alt": "Small cream and white candles in glass jars on a wooden table"
+  "name": "Small jar candle",
+  "alt": "Small cream and white candles in glass jars on a wooden table",
+  "price": 12,
+  "size": "4 oz, about 20 hours",
+  "desc": "Small soy wax candle in a glass jar. Scent: vanilla."
  },
  {
   "id": 6755758,
   "slug": "wood-wick-candles",
   "kind": "candles",
-  "name": "Wood-wick candles",
-  "alt": "Rows of small white wood-wick candles in glass jars"
+  "name": "Wood-wick candle",
+  "alt": "Rows of small white wood-wick candles in glass jars",
+  "price": 22,
+  "size": "8 oz, about 45 hours",
+  "desc": "Soy wax candle with a wooden wick. Scent: cedar and amber."
  },
  {
   "id": 6755742,
   "slug": "candle-on-tray",
   "kind": "candles",
-  "name": "Candle on a wooden tray",
-  "alt": "A white jar candle beside a wooden tray"
+  "name": "Candle with wooden tray",
+  "alt": "A white jar candle beside a wooden tray",
+  "price": 34,
+  "size": "Tray 9 in long",
+  "desc": "Soy wax candle with a hand-turned wooden tray. Scent: fresh linen."
  }
 ]

@@ -2,9 +2,11 @@
 import { chromium, webkit } from './pw.mjs';
 const which = process.argv[2] || 'chrome';
 const b = which === 'webkit' ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
-for (const [w, h] of [[1440, 900], [390, 844]]) {
-  const p = await b.newPage({ viewport: { width: w, height: h } });
-  await p.goto('file:///' + process.cwd().replace(/\\/g, '/') + '/index.html', { waitUntil: 'load' });
+for (const page of ['index.html', 'shop.html']) for (const [w, h] of [[1440, 900], [390, 844]]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h } });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('tcd-intro', '1'); } catch (e) {} });
+  const p = await ctx.newPage();
+  await p.goto('file:///' + process.cwd().replace(/\\/g, '/') + '/' + page, { waitUntil: 'load' });
   await p.waitForTimeout(1500);
   const r = await p.evaluate(() => new Promise(done => {
     let cls = 0;
@@ -16,7 +18,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     }
     requestAnimationFrame(step);
   }));
-  console.log(which, w, JSON.stringify(r));
-  await p.close();
+  console.log(which, page, w, JSON.stringify(r));
+  await ctx.close();
 }
 await b.close();
